@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breaking News — MedIT English Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <nav class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="/" class="text-xl font-bold text-teal-700">MedIT English Studio</a>
+      <div class="flex items-center gap-2">
+        <a href="/" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">← Lessons</a>
+        <a href="/news" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-900 text-white">Breaking News</a>
+        <a href="/generator" class="ml-2 bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700">+ PDF to Lesson</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 py-10 space-y-10">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">Breaking News Reading Hub</h1>
+      <p class="text-slate-600">Pick a real article to practice reading. Tip: save any article as PDF (<kbd class="px-1.5 py-0.5 text-xs bg-slate-200 rounded">Ctrl+P</kbd> → Save as PDF) and upload it in <strong>+ PDF to Lesson</strong> to turn it into an interactive quiz!</p>
+    </div>
+
+    <div class="flex gap-2">
+      <button onclick="switchNews('health')" id="btn-health" class="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-600 text-white">Healthcare (10)</button>
+      <button onclick="switchNews('it')" id="btn-it" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">IT & Tech (10)</button>
+    </div>
+
+    <section id="panel-health" class="grid gap-4 md:grid-cols-2">
+      {% for src in healthcare_sources %}
+        <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="block bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:border-teal-500 transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="text-base font-bold text-teal-700">{{ src.name }} ↗</h2>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-100">{{ src.level }}</span>
+          </div>
+          <p class="text-sm text-slate-600">{{ src.desc }}</p>
+        </a>
+      {% endfor %}
+    </section>
+
+    <section id="panel-it" class="hidden grid gap-4 md:grid-cols-2">
+      {% for src in it_sources %}
+        <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="block bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:border-indigo-500 transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="text-base font-bold text-indigo-700">{{ src.name }} ↗</h2>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-100">{{ src.level }}</span>
+          </div>
+          <p class="text-sm text-slate-600">{{ src.desc }}</p>
+        </a>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>
+    function switchNews(tab) {
+      const healthPanel = document.getElementById('panel-health');
+      const itPanel = document.getElementById('panel-it');
+      const btnHealth = document.getElementById('btn-health');
+      const btnIt = document.getElementById('btn-it');
+
+      if (tab === 'health') {
+        healthPanel.classList.remove('hidden');
+        itPanel.classList.add('hidden');
+        btnHealth.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-teal-600 text-white';
+        btnIt.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300';
+      } else {
+        healthPanel.classList.add('hidden');
+        itPanel.classList.remove('hidden');
+        btnIt.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white';
+        btnHealth.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300';
+      }
+    }
+  </script>
+</body>
+</html>

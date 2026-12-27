@@ -43,6 +43,43 @@ async def lesson_page(request: Request, lesson_id: int):
 async def generator_page(request: Request):
     return templates.TemplateResponse(request=request, name="generator.html")
 
+HEALTHCARE_NEWS_SOURCES = [
+    {"name": "BBC News — Health", "url": "https://www.bbc.com/news/health", "level": "A2–B1", "desc": "Clear, global health stories and short explainers."},
+    {"name": "Medical News Today", "url": "https://www.medicalnewstoday.com/", "level": "B1–B2", "desc": "Evidence-based health articles written in plain English."},
+    {"name": "Medical Xpress", "url": "https://medicalxpress.com/", "level": "B2", "desc": "Up-to-date medical research summaries."},
+    {"name": "Medscape", "url": "https://www.medscape.com/", "level": "B2–C1", "desc": "Clinical news written for doctors and healthcare pros."},
+    {"name": "STAT News", "url": "https://www.statnews.com/", "level": "B2–C1", "desc": "Reporting from the frontiers of health, biotech, and medicine."},
+    {"name": "MedPage Today", "url": "https://www.medpagetoday.com/latest", "level": "B2–C1", "desc": "Breaking clinical news and study updates."},
+    {"name": "Healthcare IT News", "url": "https://www.healthcareitnews.com/", "level": "B2", "desc": "Digital health, hospital IT, and medical tech."},
+    {"name": "MobiHealthNews", "url": "https://www.mobihealthnews.com/", "level": "B1–B2", "desc": "Digital health apps, wearables, and telehealth trends."},
+    {"name": "ScienceDaily — Health & Medicine", "url": "https://www.sciencedaily.com/news/health_medicine/", "level": "B2", "desc": "University research breakthroughs summarized clearly."},
+    {"name": "WHO News", "url": "https://www.who.int/news", "level": "B1–B2", "desc": "Official global public health updates and alerts."},
+]
+
+IT_NEWS_SOURCES = [
+    {"name": "BBC News — Technology", "url": "https://www.bbc.com/news/technology", "level": "A2–B1", "desc": "Accessible daily tech news for all learners."},
+    {"name": "TechCrunch", "url": "https://techcrunch.com/", "level": "B1–B2", "desc": "Startups, AI launches, and tech industry news."},
+    {"name": "The Verge", "url": "https://www.theverge.com/", "level": "B1–B2", "desc": "Consumer tech, software, and product reviews."},
+    {"name": "Ars Technica", "url": "https://arstechnica.com/", "level": "B2–C1", "desc": "In-depth coverage of software, hardware, and policy."},
+    {"name": "Wired", "url": "https://www.wired.com/", "level": "B2–C1", "desc": "Long-form stories on tech culture and science."},
+    {"name": "ZDNET", "url": "https://www.zdnet.com/", "level": "B1–B2", "desc": "Practical enterprise tech, cloud, and cybersecurity news."},
+    {"name": "Hacker News", "url": "https://news.ycombinator.com/", "level": "B2–C1", "desc": "Top developer discussions and engineering articles."},
+    {"name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/", "level": "B2", "desc": "Breaking cybersecurity incidents and patch alerts."},
+    {"name": "InfoQ", "url": "https://www.infoq.com/", "level": "B2–C1", "desc": "Software architecture, DevOps, and engineering trends."},
+    {"name": "MIT Technology Review", "url": "https://www.technologyreview.com/", "level": "C1", "desc": "Deep analysis of emerging AI, biotech, and computing."},
+]
+
+
+@app.get("/news", response_class=HTMLResponse)
+async def news_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="news.html",
+        context={
+            "healthcare_sources": HEALTHCARE_NEWS_SOURCES,
+            "it_sources": IT_NEWS_SOURCES,
+        },
+    )
 
 @app.post("/api/generate-lesson")
 async def api_generate_lesson(

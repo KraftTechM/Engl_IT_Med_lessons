@@ -16,7 +16,7 @@
 
   <main class="max-w-4xl mx-auto px-4 py-8">
     <div class="flex items-center gap-2 mb-2">
-      <span class="text-xs font-semibold px-2 py-1 rounded {% if lesson.domain == 'IT' %}bg-indigo-100 text-indigo-800{% else %}bg-teal-100 text-teal-800{% endif %}">
+      <span class="text-xs font-semibold px-2 py-1 rounded {% if 'IT' in lesson.domain %}bg-indigo-100 text-indigo-800{% else %}bg-teal-100 text-teal-800{% endif %}">
         {{ lesson.domain }}
       </span>
       <span class="text-xs font-semibold px-2 py-1 rounded bg-slate-200 text-slate-700">{{ lesson.cefr_level }}</span>
@@ -44,8 +44,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
             <h3 class="text-lg font-bold text-teal-700">{{ item.term }}</h3>
             <div class="flex gap-2">
-              <button onclick="speak('{{ item.term }}. {{ item.example | replace(\"'\", \"\") }}', 0.75)" class="text-xs px-3 py-1 rounded bg-slate-100 hover:bg-slate-200">🐢 0.75x</button>
-              <button onclick="speak('{{ item.term }}. {{ item.example | replace(\"'\", \"\") }}', 1.0)" class="text-xs px-3 py-1 rounded bg-teal-100 text-teal-800 hover:bg-teal-200">🔊 1.0x</button>
+              <button data-speak="{{ item.term }}. {{ item.example }}" data-rate="0.75" onclick="speakFromBtn(this)" class="text-xs px-3 py-1 rounded bg-slate-100 hover:bg-slate-200">🐢 0.75x</button>
+              <button data-speak="{{ item.term }}. {{ item.example }}" data-rate="1.0" onclick="speakFromBtn(this)" class="text-xs px-3 py-1 rounded bg-teal-100 text-teal-800 hover:bg-teal-200">🔊 1.0x</button>
             </div>
           </div>
           <p class="text-slate-700 text-sm mb-2">{{ item.definition }}</p>
@@ -60,8 +60,8 @@
         <div class="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
           <span class="text-sm">{{ line }}</span>
           <div class="flex shrink-0 gap-1">
-            <button onclick="speak('{{ line | replace(\"'\", \"\") }}', 0.75)" class="text-xs px-2 py-1 rounded bg-white border hover:bg-slate-100">0.75x</button>
-            <button onclick="speak('{{ line | replace(\"'\", \"\") }}', 1.0)" class="text-xs px-2 py-1 rounded bg-teal-600 text-white hover:bg-teal-700">1.0x</button>
+            <button data-speak="{{ line }}" data-rate="0.75" onclick="speakFromBtn(this)" class="text-xs px-2 py-1 rounded bg-white border hover:bg-slate-100">0.75x</button>
+            <button data-speak="{{ line }}" data-rate="1.0" onclick="speakFromBtn(this)" class="text-xs px-2 py-1 rounded bg-teal-600 text-white hover:bg-teal-700">1.0x</button>
           </div>
         </div>
       {% endfor %}
@@ -94,6 +94,10 @@
           b.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-200 text-slate-700';
         }
       });
+    }
+
+    function speakFromBtn(btn) {
+      speak(btn.dataset.speak, parseFloat(btn.dataset.rate || '1.0'));
     }
 
     function speak(text, rate = 1.0) {
