@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF-to-Lesson Generator — MedIT English Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <nav class="bg-white border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/" class="text-xl font-bold text-teal-700">MedIT English Studio</a>
+      <a href="/" class="text-sm text-slate-600 hover:text-slate-900">← Back to Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-2xl font-bold mb-2">AI PDF-to-Lesson Generator</h1>
+    <p class="text-slate-600 mb-6">Upload a Medical or IT PDF article and pick the student's CEFR level.</p>
+
+    <form id="gen-form" class="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
+      <div>
+        <label class="block text-sm font-medium mb-1">PDF Article</label>
+        <input type="file" name="file" accept=".pdf" required class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Domain</label>
+          <select name="domain" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+            <option value="Medical">Medical English</option>
+            <option value="IT">IT English</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">CEFR Level</label>
+          <select name="cefr_level" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+            <option value="A2">A2 (Elementary)</option>
+            <option value="B1">B1 (Intermediate)</option>
+            <option value="B2">B2 (Upper-Intermediate)</option>
+            <option value="C1">C1 (Advanced)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Optional Focus</label>
+        <input type="text" name="focus" placeholder="e.g. patient empathy, basic symptoms, daily stand-up" class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+      </div>
+
+      <button type="submit" id="submit-btn" class="w-full bg-teal-600 text-white py-2.5 rounded-lg font-medium hover:bg-teal-700">
+        Generate Lesson
+      </button>
+    </form>
+
+    <div id="status" class="mt-4 text-sm hidden"></div>
+    <pre id="result" class="mt-4 bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-auto hidden"></pre>
+  </main>
+
+  <script>
+    const form = document.getElementById("gen-form");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const btn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      statusEl.className = "mt-4 text-sm text-slate-600";
+      statusEl.textContent = "Extracting PDF text and calling Gemini API...";
+      resultEl.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/generate-lesson", {
+          method: "POST",
+          body: new FormData(form),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Generation failed");
+
+        statusEl.className = "mt-4 text-sm text-teal-700 font-medium";
+        statusEl.innerHTML = 'Lesson saved! <a href="/" class="underline">Go back to Dashboard</a> to view it.';
+        resultEl.textContent = JSON.stringify(data.lesson, null, 2);
+        resultEl.classList.remove("hidden");
+      } catch (err) {
+        statusEl.className = "mt-4 text-sm text-red-600 font-medium";
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Lesson";
+      }
+    });
+  </script>
+</body>
+</html>

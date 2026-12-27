@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedIT English Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <nav class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="/" class="text-xl font-bold text-teal-700">MedIT English Studio</a>
+      <div class="flex items-center gap-2">
+        <a href="/?domain=All" class="px-3 py-1.5 rounded-lg text-sm font-medium {% if active_domain == 'All' %}bg-slate-900 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">All</a>
+        <a href="/?domain=Medical" class="px-3 py-1.5 rounded-lg text-sm font-medium {% if active_domain == 'Medical' %}bg-teal-600 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Medical</a>
+        <a href="/?domain=IT" class="px-3 py-1.5 rounded-lg text-sm font-medium {% if active_domain == 'IT' %}bg-indigo-600 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">IT</a>
+        <a href="/generator" class="ml-2 bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700">+ PDF to Lesson</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold mb-2">Your Lessons</h1>
+    <p class="text-slate-600 mb-8">Structured ESP lessons & quick quizzes for Medical and IT English.</p>
+
+    {% if lessons %}
+      <div class="grid gap-4 md:grid-cols-2">
+        {% for lesson in lessons %}
+          <a href="/lesson/{{ lesson.id }}" class="block bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:border-teal-500 transition">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xs font-semibold px-2 py-1 rounded {% if lesson.domain == 'IT' %}bg-indigo-100 text-indigo-800{% else %}bg-teal-100 text-teal-800{% endif %}">
+                {{ lesson.domain }}
+              </span>
+              <span class="text-xs font-semibold px-2 py-1 rounded bg-slate-100 text-slate-700">{{ lesson.cefr_level }}</span>
+            </div>
+            <h2 class="text-lg font-semibold">{{ lesson.title }}</h2>
+            <p class="text-sm text-slate-500 mt-1">{{ lesson.vocabulary | length }} vocab items · {{ lesson.quiz | length }} quiz questions</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center">
+        <p class="text-slate-600 mb-4">No lessons found for this filter.</p>
+        <a href="/generator" class="inline-block bg-teal-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-teal-700">Open PDF-to-Lesson Generator</a>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

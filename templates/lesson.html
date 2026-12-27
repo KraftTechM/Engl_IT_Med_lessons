@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ lesson.title }} — MedIT English Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <nav class="bg-white border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/" class="text-xl font-bold text-teal-700">MedIT English Studio</a>
+      <a href="/" class="text-sm text-slate-600 hover:text-slate-900">← All Lessons</a>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-xs font-semibold px-2 py-1 rounded {% if lesson.domain == 'IT' %}bg-indigo-100 text-indigo-800{% else %}bg-teal-100 text-teal-800{% endif %}">
+        {{ lesson.domain }}
+      </span>
+      <span class="text-xs font-semibold px-2 py-1 rounded bg-slate-200 text-slate-700">{{ lesson.cefr_level }}</span>
+    </div>
+    <h1 class="text-2xl font-bold mb-6">{{ lesson.title }}</h1>
+
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
+      <button onclick="showTab('warmup')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white" data-tab="warmup">1. Warm-up</button>
+      <button onclick="showTab('vocab')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-200 text-slate-700" data-tab="vocab">2. Vocabulary</button>
+      <button onclick="showTab('dialogue')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-200 text-slate-700" data-tab="dialogue">3. Dialogue</button>
+      <button onclick="showTab('quiz')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-200 text-slate-700" data-tab="quiz">4. Quiz</button>
+      <button onclick="showTab('speaking')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-200 text-slate-700" data-tab="speaking">5. Speaking</button>
+    </div>
+
+    <section id="tab-warmup" class="tab-panel bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <h2 class="text-lg font-semibold mb-2">Warm-up Discussion</h2>
+      {% for q in lesson.warmup_questions %}
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">{{ q }}</div>
+      {% endfor %}
+    </section>
+
+    <section id="tab-vocab" class="tab-panel hidden space-y-4">
+      {% for item in lesson.vocabulary %}
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h3 class="text-lg font-bold text-teal-700">{{ item.term }}</h3>
+            <div class="flex gap-2">
+              <button onclick="speak('{{ item.term }}. {{ item.example | replace(\"'\", \"\") }}', 0.75)" class="text-xs px-3 py-1 rounded bg-slate-100 hover:bg-slate-200">🐢 0.75x</button>
+              <button onclick="speak('{{ item.term }}. {{ item.example | replace(\"'\", \"\") }}', 1.0)" class="text-xs px-3 py-1 rounded bg-teal-100 text-teal-800 hover:bg-teal-200">🔊 1.0x</button>
+            </div>
+          </div>
+          <p class="text-slate-700 text-sm mb-2">{{ item.definition }}</p>
+          <p class="text-slate-500 text-sm italic">"{{ item.example }}"</p>
+        </div>
+      {% endfor %}
+    </section>
+
+    <section id="tab-dialogue" class="tab-panel hidden bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <h2 class="text-lg font-semibold mb-2">Shadowing Dialogue / Reading</h2>
+      {% for line in lesson.dialogue_or_reading %}
+        <div class="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+          <span class="text-sm">{{ line }}</span>
+          <div class="flex shrink-0 gap-1">
+            <button onclick="speak('{{ line | replace(\"'\", \"\") }}', 0.75)" class="text-xs px-2 py-1 rounded bg-white border hover:bg-slate-100">0.75x</button>
+            <button onclick="speak('{{ line | replace(\"'\", \"\") }}', 1.0)" class="text-xs px-2 py-1 rounded bg-teal-600 text-white hover:bg-teal-700">1.0x</button>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+
+    <section id="tab-quiz" class="tab-panel hidden space-y-4">
+      <div id="quiz-container"></div>
+      <div id="quiz-score" class="hidden p-4 rounded-xl bg-teal-50 border border-teal-200 font-semibold text-teal-900"></div>
+    </section>
+
+    <section id="tab-speaking" class="tab-panel hidden bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <h2 class="text-lg font-semibold mb-2">Role-Play & Speaking Prompts</h2>
+      {% for prompt in lesson.speaking_prompts %}
+        <div class="p-3 bg-teal-50/50 rounded-lg border border-teal-100">{{ prompt }}</div>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>
+    const quizData = {{ lesson.quiz | tojson }};
+    let answered = {};
+
+    function showTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === name) {
+          b.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white';
+        } else {
+          b.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-200 text-slate-700';
+        }
+      });
+    }
+
+    function speak(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      quizData.forEach((q, qi) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-xl p-5 space-y-3';
+        card.innerHTML = `<p class="font-semibold">${qi + 1}. ${q.question}</p>`;
+        const opts = document.createElement('div');
+        opts.className = 'grid gap-2';
+        q.options.forEach((opt, oi) => {
+          const btn = document.createElement('button');
+          btn.textContent = opt;
+          btn.className = 'text-left px-4 py-2 rounded-lg border border-slate-200 text-sm hover:bg-slate-50';
+          btn.onclick = () => checkAnswer(qi, oi, card, q);
+          opts.appendChild(btn);
+        });
+        card.appendChild(opts);
+        const fb = document.createElement('div');
+        fb.className = 'feedback text-sm hidden';
+        card.appendChild(fb);
+        container.appendChild(card);
+      });
+    }
+
+    function checkAnswer(qi, oi, card, q) {
+      if (answered[qi] !== undefined) return;
+      answered[qi] = oi === q.correct_index;
+      const buttons = card.querySelectorAll('button');
+      buttons.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.correct_index) b.className = 'text-left px-4 py-2 rounded-lg border border-green-500 bg-green-50 text-green-900 text-sm font-medium';
+        else if (idx === oi) b.className = 'text-left px-4 py-2 rounded-lg border border-red-400 bg-red-50 text-red-900 text-sm';
+      });
+      const fb = card.querySelector('.feedback');
+      fb.classList.remove('hidden');
+      fb.className = 'feedback text-sm ' + (answered[qi] ? 'text-green-700' : 'text-red-700');
+      fb.textContent = (answered[qi] ? 'Correct! ' : 'Not quite. ') + q.explanation;
+
+      if (Object.keys(answered).length === quizData.length) {
+        const score = Object.values(answered).filter(Boolean).length;
+        const scoreEl = document.getElementById('quiz-score');
+        scoreEl.classList.remove('hidden');
+        scoreEl.textContent = `Score: ${score} / ${quizData.length}`;
+      }
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
