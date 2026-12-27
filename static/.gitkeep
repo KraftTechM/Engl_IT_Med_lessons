@@ -1,0 +1,5 @@
+mkdir -p static
+touch static/.gitkeep
+git add static/.gitkeep app/main.py
+git commit -m "fix: ensure static directory exists on Render"
+git push
